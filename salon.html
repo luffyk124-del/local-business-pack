@@ -77,8 +77,8 @@ const CONFIG = {
   booking: {
     nav: "احجز موعداً",
     title: "احجز موعدك",
-    text: "اختر الخدمة واليوم والوقت، ثم أرسل الطلب عبر واتساب. الموعد مؤكد بعد ردّنا.",
-    daysAhead: 14,    // عدد الأيام المتاحة للحجز
+    text: "أرسل طلب الحجز عبر واتساب وسيتم تأكيد الموعد بعد مراجعة الفريق.",
+    daysAhead: 7,     // عدد الأيام المتاحة للحجز بدءاً من اليوم
     slotMinutes: 60   // الفاصل بين المواعيد
   },
 
@@ -552,8 +552,9 @@ const dayAt = i => new Date(today.utc + i * 864e5); // منتصف ليل الي�
 const dateText = i => new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", timeZone: "UTC" }).format(dayAt(i));
 const hoursAt = i => C.hours[dayAt(i).getUTCDay()];
 const slotsFor = (i, duration) => {
-  const s = span(hoursAt(i)), out = [];
-  if (s) for (let m = s[0]; m + duration <= s[1]; m += C.booking.slotMinutes) if (i > 0 || m > now().mins) out.push(m);
+  const s = span(hoursAt(i)), out = [], t = now();
+  const passed = (t.utc - today.utc) / 6e4 + t.mins; // دقائق منذ بداية يوم فتح الصفحة، فتبقى صحيحة لو تُركت مفتوحة بعد منتصف الليل
+  if (s) for (let m = s[0]; m + duration <= s[1]; m += C.booking.slotMinutes) if (i * 1440 + m > passed) out.push(m);
   return out;
 };
 const val = k => new FormData(book).get(k);
@@ -585,8 +586,9 @@ book.addEventListener("input", e => {
 });
 book.addEventListener("submit", e => {
   e.preventDefault();
-  if (!val("time")) return $("#days").scrollIntoView({ block: "center" }); // يوم بلا مواعيد: الرسالة ظاهرة مكان الأوقات
   const s = all[val("service")], i = +val("day");
+  // لا وقت مختار، أو مضى الوقت المختار والصفحة مفتوحة: حدّث الأوقات وأعد الزائر إليها
+  if (!val("time") || !slotsFor(i, s.duration).includes(+val("time"))) { drawSlots(); summary(); return $("#days").scrollIntoView({ block: "center" }); }
   open(wa(`${hello}\n\nطلب حجز موعد\nالخدمة: ${s.name} (${s.group})\nاليوم: ${hoursAt(i).day} ${dateText(i)}\nالوقت: ${clock(+val("time"))}\nالمدة: ${durText(s.duration)}\nالسعر: ${priceText(s.price)}\nالاسم: ${val("name").trim()}\nالجوال: ${val("phone").trim()}`), "_blank", "noopener");
 });
 

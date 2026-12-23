@@ -38,6 +38,8 @@ const CONFIG = {
     { day: "السبت",    from: "10:00", to: "18:00" }
   ],
 
+  openText: "نستقبل المشاريع", // تظهر خلال ساعات العمل، وخارجها "مغلق الآن"
+
   currency: "ر.س",
 
   hero: {
@@ -480,7 +482,7 @@ $$("[data-links]").forEach(nav => nav.innerHTML = $$("section[data-nav]").filter
 $$("[data-status]").forEach(el => {
   const open = isOpen(C.hours, today.day, today.mins);
   el.classList.toggle("is-open", open);
-  el.lastElementChild.textContent = open ? "مفتوح الآن" : "مغلق الآن";
+  el.lastElementChild.textContent = open ? C.openText : "مغلق الآن";
 });
 const q = encodeURIComponent(C.mapQuery);
 $("[data-map]").src = `https://maps.google.com/maps?q=${q}&hl=ar&z=15&output=embed`;
@@ -521,8 +523,9 @@ form.addEventListener("invalid", e => e.target.setCustomValidity("يرجى تع�
 form.addEventListener("input", () => [...form.elements].forEach(x => x.setCustomValidity("")));
 form.addEventListener("submit", e => {
   e.preventDefault();
-  const d = new FormData(form);
-  open(wa(`${hello}\n\nالاسم: ${d.get("name").trim()}\nالخدمة: ${d.get("topic")}\nالتفاصيل: ${d.get("message").trim()}`), "_blank", "noopener");
+  const d = new FormData(form), s = C.services.find(s => s.name === d.get("topic")); // "استفسار آخر" بلا سعر
+  const price = s ? `\nالسعر: ${typeof s.price === "number" ? C.servicesIntro.pricePrefix + " " : ""}${priceText(s.price)}` : "";
+  open(wa(`${hello}\n\nالاسم: ${d.get("name").trim()}\nالخدمة: ${d.get("topic")}${price}\nالتفاصيل: ${d.get("message").trim()}`), "_blank", "noopener");
 });
 
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });

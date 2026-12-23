@@ -450,7 +450,7 @@ const starsHtml = n => `<p class="stars" role="img" aria-label="${n} من 5">${"
 const dish = (d, i) => `<article class="dish${d.image ? "" : " plain"}" data-r style="--i:${i % 2}">
     ${d.image ? `<div class="ph">${img(d.image, d.name, 600, 'loading="lazy"', "200px")}</div>` : ""}
     <div class="info">${d.tag ? `<span class="tag">${esc(d.tag)}</span>` : ""}<h4>${esc(d.name)}</h4><p>${esc(d.text)}</p>
-      <div class="foot"><b>${esc(priceText(d.price))}</b><a class="order" href="${esc(wa(`${hello}\nأرغب في طلب: ${d.name}`))}" target="_blank" rel="noopener" aria-label="اطلب ${esc(d.name)} عبر واتساب">اطلب</a></div>
+      <div class="foot"><b>${esc(priceText(d.price))}</b><a class="order" href="${esc(wa(`${hello}\nأرغب في طلب: ${d.name}\nالسعر: ${priceText(d.price)}`))}" target="_blank" rel="noopener" aria-label="اطلب ${esc(d.name)} عبر واتساب">اطلب</a></div>
     </div></article>`;
 const T = {
   menu: (c, i) => `<div class="cat" id="cat-${i}"><h3>${esc(c.category)}</h3><div class="dishes">${c.items.map(dish).join("")}</div></div>`,
