@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* ═══════════════ إعدادات العميل: عدّل هذا الكائن فقط ═══════════════ */
+const CONFIG = {
+  name: "مسكن",
+  tagline: "تشطيب وصيانة المنازل",
+  description: "مسكن للتشطيب والصيانة في الرياض: تصميم داخلي، مطابخ، دهانات وصيانة منزلية بأسعار واضحة.",
+  schemaType: "HomeAndConstructionBusiness", // نوع النشاط لمحركات البحث
+
+  colors: {
+    primary: "#0c1f3f",   // الكحلي: الخلفيات الداكنة والعناوين
+    accent: "#d0a85c",    // الذهبي: الأزرار والإطارات
+    onAccent: "#0c1f3f",  // لون النص فوق الذهبي
+    bg: "#f4f6fa",        // خلفية الصفحة
+    surface: "#ffffff",   // خلفية البطاقات
+    text: "#1b2a44"       // لون النصوص
+  },
+
+  phone: "+966500000000",
+  phoneDisplay: "050 000 0000",
+  whatsapp: "966500000000", // بالصيغة الدولية بلا أصفار بادئة
+  address: "طريق الملك فهد، حي العليا، الرياض",
+  mapQuery: "حي العليا، الرياض", // اسم المكان أو الإحداثيات مثل 24.69,46.68
+  timezone: "Asia/Riyadh",
+
+  // سبعة أيام تبدأ بالأحد. اترك from فارغاً ليوم الإغلاق.
+  hours: [
+    { day: "الأحد",    from: "09:00", to: "21:00" },
+    { day: "الاثنين",  from: "09:00", to: "21:00" },
+    { day: "الثلاثاء", from: "09:00", to: "21:00" },
+    { day: "الأربعاء", from: "09:00", to: "21:00" },
+    { day: "الخميس",   from: "09:00", to: "21:00" },
+    { day: "الجمعة",   from: "",      to: "" },
+    { day: "السبت",    from: "10:00", to: "18:00" }
+  ],
+
+  currency: "ر.س",
+
+  hero: {
+    title: "بيتك كما تخيّلته، بلا مفاجآت",
+    text: "نصمم ونشطّب ونصون منازل الرياض. تعرف السعر وموعد التسليم قبل أن نبدأ.",
+    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
+    imageAlt: "منزل حديث بتشطيب فاخر"
+  },
+
+  about: {
+    nav: "من نحن",
+    title: "فريق واحد من المخطط حتى المفتاح",
+    text: "تتعامل مع مشرف واحد يتابع مشروعك من أول زيارة. ينسّق بين المصمم والنجار والدهّان، ويرسل لك صور العمل أولاً بأول، فلا تحتاج إلى مطاردة أحد.",
+    points: [
+      { title: "معاينة قبل التسعير", text: "نزور الموقع ونقيس بأنفسنا، ثم نرسل عرضاً مفصلاً بالبنود." },
+      { title: "سعر ثابت في العقد", text: "لا يتغير المبلغ إلا إذا طلبت أنت إضافة ووافقت عليها كتابةً." },
+      { title: "نعود بعد التسليم", text: "نراجع معك كل الملاحظات بعد السكن ونعالجها في زيارة واحدة." }
+    ],
+    image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
+    imageAlt: "غرفة معيشة بإضاءة طبيعية"
+  },
+
+  // السعر رقم، أو نص مثل "حسب المعاينة"
+  servicesIntro: { nav: "الخدمات", title: "خدماتنا وأسعارها", text: "الأسعار تبدأ من المبالغ التالية، ويتحدد السعر النهائي بعد المعاينة.", pricePrefix: "يبدأ من" },
+  services: [
+    { name: "تصميم داخلي", text: "مخطط توزيع، لوحة خامات، وتصور ثلاثي الأبعاد لكل غرفة.", price: 2500, image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6" },
+    { name: "تفصيل المطابخ", text: "خزائن مقاومة للرطوبة وأسطح حجرية بمقاس مطبخك.", price: 9800, image: "https://images.unsplash.com/photo-1556911220-bff31c812dba" },
+    { name: "تجديد الحمّامات", text: "عزل وسباكة وبلاط وأدوات صحية ضمن عقد واحد.", price: 7200, image: "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14" },
+    { name: "تجهيز غرف النوم", text: "خزائن مدمجة وإضاءة هادئة وتكسيات جدارية.", price: 5400, image: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0" },
+    { name: "دهانات وديكور جدران", text: "تجهيز كامل للجدار ثم دهان قابل للغسل بألوان تختارها على الطبيعة.", price: 1200, image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7" },
+    { name: "صيانة منزلية", text: "كهرباء وسباكة وتكييف بزيارة مجدولة.", price: 150, image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952" }
+  ],
+
+  galleryIntro: { nav: "الأعمال", title: "مساحات من أعمالنا", text: "اضغط على أي صورة لتكبيرها." },
+  gallery: [
+    { src: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c", alt: "واجهة منزل حديث" },
+    { src: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3", alt: "تصميم داخلي لمنزل" },
+    { src: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace", alt: "ركن جلوس بألوان هادئة" },
+    { src: "https://images.unsplash.com/photo-1600585154526-990dced4db0d", alt: "مساحة داخلية مفتوحة" },
+    { src: "https://images.unsplash.com/photo-1613490493576-7fde63acd811", alt: "فيلا سكنية" },
+    { src: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9", alt: "منزل بواجهة عصرية" }
+  ],
+
+  // نماذج للعرض: استبدلها بتقييمات حقيقية قبل النشر
+  reviewsIntro: { nav: "آراء العملاء", title: "ماذا يقول أصحاب البيوت" },
+  reviews: [
+    { name: "أبو سلطان", stars: 5, text: "استلمت المطبخ في اليوم المتفق عليه، والسعر هو نفسه المكتوب في العقد." },
+    { name: "نورة العتيبي", stars: 5, text: "كانت تصلني صور العمل كل مساء وأنا خارج المدينة. راحة بال حقيقية." },
+    { name: "فهد الشمري", stars: 4, text: "تجديد الحمّام أخذ يومين إضافيين، لكن النتيجة ممتازة والفريق نظيف في عمله." }
+  ],
+
+  visit: { nav: "الموقع", title: "زُر معرضنا" },
+
+  contact: {
+    nav: "تواصل معنا",
+    title: "أخبرنا عن مشروعك",
+    text: "املأ النموذج وسيفتح واتساب برسالة جاهزة. راجعها ثم أرسلها.",
+    placeholder: "مثال: تجديد مطبخ مساحته 4 في 3 أمتار"
+  },
+
+  // احذف أي سطر لا يحتاجه العميل
+  social: [
+    { name: "إنستغرام", url: "https://www.instagram.com/" },
+    { name: "سناب شات", url: "https://www.snapchat.com/" },
+    { name: "تيك توك", url: "https://www.tiktok.com/" }
+  ]
+};
+/* ═══════════════ نهاية الإعدادات ═══════════════ */
+for (const [k, v] of Object.entries(CONFIG.colors)) document.documentElement.style.setProperty("--" + k, v);
+</script>
+<title>مسكن | تشطيب وصيانة المنازل</title>
+<meta name="description" content="مسكن للتشطيب والصيانة في الرياض: تصميم داخلي، مطابخ، دهانات وصيانة منزلية بأسعار واضحة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@400..700&display=swap">
+<style>
+:root{
+  --display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --body:"IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --deep:color-mix(in srgb,var(--primary) 78%,black);
+  --muted:color-mix(in srgb,var(--text) 78%,var(--bg));
+  --line:color-mix(in srgb,var(--primary) 14%,transparent);
+  --wa:#0f7a45;
+  --shadow:0 2px 4px color-mix(in srgb,var(--primary) 6%,transparent),0 24px 48px -20px color-mix(in srgb,var(--primary) 30%,transparent);
+  --gap:clamp(72px,11vw,136px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='none' stroke='%23000'%3E%3Cpath d='M28 28h40v40H28z'/%3E%3Cpath d='M48 19.7 76.3 48 48 76.3 19.7 48z'/%3E%3Cpath d='M48 0v19.7M48 76.3V96M0 48h19.7M76.3 48H96'/%3E%3C/svg%3E");
+}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 1.0625rem/1.85 var(--body);color:var(--text);background:var(--bg);-webkit-tap-highlight-color:transparent}
+img,svg,iframe{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+ul{list-style:none;padding:0}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.35;text-wrap:balance;overflow-wrap:break-word}
+h2{font-size:clamp(1.9rem,4.6vw,3.1rem);color:var(--primary)}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+section{padding-block:var(--gap);scroll-margin-top:40px}
+.head{max-width:620px;margin-bottom:clamp(32px,5vw,56px)}
+.head p{margin-top:10px;color:var(--muted)}
+.ph{position:relative;overflow:hidden;background:linear-gradient(150deg,color-mix(in srgb,var(--primary) 70%,var(--accent)),var(--primary))}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph img.off{visibility:hidden}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:10px 26px;border:1px solid transparent;border-radius:10px;font-weight:700;line-height:1.4;transition:transform .2s var(--ease),background-color .2s,box-shadow .2s}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:active{transform:scale(.97)}
+.gold{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,white),var(--accent));color:var(--onAccent);box-shadow:0 14px 28px -14px var(--accent)}
+.line{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:#fff}
+@media(hover:hover){.gold:hover{box-shadow:0 18px 34px -12px var(--accent)}.line:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}}
+
+/* الترويسة */
+.top{position:fixed;inset:0 0 auto;z-index:30;color:#fff;transition:background-color .3s,box-shadow .3s}
+.top.solid{background:var(--primary);box-shadow:0 10px 30px -16px #000}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px}
+.logo{font:600 1.75rem/1.4 var(--display);color:var(--accent)}
+.links{display:none;gap:4px}
+.links a{padding:10px 14px;border-radius:8px;font-weight:500}
+.links a:hover{color:var(--accent)}
+.acts{display:flex;gap:8px}
+.acts .btn{min-height:46px;padding:8px 18px}
+.burger{width:46px;height:46px;display:grid;place-items:center;background:none;border:1px solid rgb(255 255 255/.28);border-radius:10px;color:#fff}
+.burger svg{width:22px;height:22px}
+#menu{position:fixed;inset:80px 20px auto;width:auto;max-width:none;padding:12px;border:0;border-radius:16px;background:var(--surface);color:var(--primary);box-shadow:0 30px 70px -20px #000}
+#menu::backdrop{background:rgb(0 0 0/.45)}
+#menu a{display:block;padding:13px 16px;border-radius:10px;font:500 1.15rem/1.6 var(--display)}
+#menu a:active{background:var(--bg)}
+@media(min-width:960px){.links{display:flex}.burger{display:none}}
+
+/* البطل */
+.hero{position:relative;overflow:hidden;background:radial-gradient(90% 80% at 20% 20%,color-mix(in srgb,var(--primary) 82%,white),var(--primary) 55%,var(--deep));color:#fff;padding-block:96px 72px}
+.hero::before{content:"";position:absolute;inset:0;background:var(--accent);opacity:.09;-webkit-mask:var(--star);mask:var(--star)}
+.hero .wrap{position:relative;display:grid;gap:44px}
+.hero .wrap>*{min-width:0}
+.hero h1{font-size:clamp(2.5rem,7vw,4.9rem);font-weight:600;line-height:1.28}
+.hero .lead{max-width:34em;margin-top:18px;font-size:1.15rem;color:rgb(255 255 255/.84)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.arch{position:relative;padding:14px 14px 0;width:min(100%,460px);margin-inline:auto}
+.arch::before{content:"";position:absolute;inset:0;border:1.5px solid var(--accent);border-bottom:0;border-radius:999px 999px 0 0}
+.arch .ph{aspect-ratio:4/5;border-radius:999px 999px 0 0}
+.now{position:relative;display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;margin:-28px auto 0;padding:12px 22px;border-radius:12px;background:var(--surface);color:var(--primary);font-weight:700;box-shadow:var(--shadow)}
+.dot{width:10px;height:10px;border-radius:50%;background:#b3402e;flex:none}
+.is-open .dot{background:#17935a}
+@media(max-width:899px){.hero .visual{order:-1}.arch{width:min(76%,320px)}.arch .ph{aspect-ratio:1/1.02}}
+@media(min-width:900px){.hero{padding-block:136px 88px}.hero .wrap{grid-template-columns:1.12fr .88fr;align-items:center}}
+
+/* نبذة */
+.about{display:grid;gap:44px}
+.about>*{min-width:0}
+.about .text{margin-top:18px;font-size:1.12rem;color:var(--muted)}
+.about .arch{width:min(100%,420px)}
+.points{margin-top:32px;display:grid;gap:22px}
+.points li{padding-inline-start:20px;border-inline-start:3px solid var(--accent)}
+.points h3{font-size:1.25rem;color:var(--primary)}
+.points p{color:var(--muted)}
+@media(min-width:900px){.about{grid-template-columns:.8fr 1.2fr;gap:88px;align-items:center}}
+
+/* الخدمات */
+.services{background:var(--surface)}
+.cards{display:grid;gap:20px}
+.card{min-width:0;display:flex;flex-direction:column;border-radius:20px;background:var(--bg);overflow:hidden;box-shadow:var(--shadow)}
+.card .ph{height:220px}
+.card .ph img{transition:transform .8s var(--ease)}
+.card .in-card{display:flex;flex-direction:column;flex:1;padding:22px 22px 24px}
+.card h3{font-size:1.45rem;color:var(--primary)}
+.card p{color:var(--muted)}
+.foot{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px}
+.price{line-height:1.4;color:var(--primary)}
+.price small{display:block;font-size:.88rem;color:var(--muted)}
+.price b{font:600 1.6rem/1.3 var(--display)}
+.ask{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:10px;background:var(--primary);color:#fff;font-weight:700;transition:transform .2s var(--ease),background-color .2s}
+.ask:active{transform:scale(.96)}
+@media(hover:hover){.card:hover .ph img{transform:scale(1.05)}.ask:hover{background:var(--deep)}}
+@media(min-width:620px) and (max-width:959px){.cards{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.cards{grid-template-columns:repeat(3,1fr)}.card:nth-child(4n+1),.card:nth-child(4n){grid-column:span 2}.card:last-child:nth-child(odd){grid-column:1/-1}.card .ph{height:280px}}
+
+/* المعرض */
+.gal{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:170px;gap:12px}
+.gal button{display:block;width:100%;height:100%;padding:0;border:0;border-radius:14px}
+.gal img{transition:transform .8s var(--ease)}
+.gal button:nth-child(3n+1){grid-column:1/-1;grid-row:span 2;border-radius:180px 180px 14px 14px}
+@media(hover:hover){.gal button:hover img{transform:scale(1.04)}}
+@media(min-width:900px){.gal{grid-template-columns:repeat(4,1fr);grid-auto-rows:250px;gap:18px}.gal button:nth-child(3n+1){grid-column:span 2;border-radius:300px 300px 14px 14px}}
+#box{margin:auto;padding:0;border:0;background:none;max-width:min(1100px,94vw);max-height:92vh}
+#box::backdrop{background:rgb(4 10 22/.9)}
+#box img{max-height:80vh;border-radius:14px;margin-inline:auto}
+#box button{display:block;min-height:48px;margin:12px auto 0;padding:8px 28px;border:0;border-radius:10px;background:var(--accent);color:var(--onAccent);font-weight:700}
+
+/* التقييمات */
+.reviews{position:relative;overflow:hidden;background:var(--primary);color:#fff}
+.reviews::before{content:"";position:absolute;inset:0;background:var(--accent);opacity:.06;-webkit-mask:var(--star);mask:var(--star)}
+.reviews .wrap{position:relative}
+.reviews h2{color:#fff}
+.quotes{display:grid;gap:36px}
+.quotes figure{min-width:0;padding-top:22px;border-top:1.5px solid var(--accent)}
+.stars{color:var(--accent);font-size:1.2rem;line-height:1.4}
+.quotes blockquote{margin:10px 0 16px;font:400 1.3rem/1.8 var(--display)}
+.quotes figcaption{color:rgb(255 255 255/.78)}
+@media(min-width:900px){.quotes{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px}}
+
+/* الموقع والساعات */
+.visit{display:grid;gap:36px}
+.visit>*{min-width:0}
+.hours{margin-top:22px}
+.hours li{display:flex;justify-content:space-between;gap:16px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.hours .today{padding-inline:14px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-weight:700}
+.status{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700}
+.addr{margin-top:22px}
+.addr a{color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--accent);text-decoration-thickness:2px;display:inline-block;padding-block:8px}
+.map{min-height:380px;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);background:var(--line)}
+.map iframe{width:100%;height:100%;min-height:380px;border:0}
+@media(min-width:900px){.visit{grid-template-columns:.85fr 1.15fr;gap:64px}}
+
+/* التواصل */
+.contact{padding-top:0}
+.panel{display:grid;gap:32px;padding:clamp(24px,5vw,64px);border-radius:28px;background:var(--surface);box-shadow:var(--shadow)}
+.panel>*{min-width:0}
+.panel .sub{margin-top:12px;color:var(--muted)}
+.big-tel{display:inline-block;margin-top:20px;font:600 clamp(1.7rem,5vw,2.4rem)/1.4 var(--display);color:var(--primary)}
+form{display:grid;gap:18px}
+label{display:grid;gap:6px;font-weight:500}
+input,select,textarea{width:100%;min-width:0;min-height:52px;padding:11px 16px;border:1px solid color-mix(in srgb,var(--text) 50%,transparent);border-radius:10px;background:var(--bg);font-size:1rem}
+textarea{min-height:120px;resize:vertical}
+@media(min-width:900px){.panel{grid-template-columns:.85fr 1.15fr;gap:64px}}
+
+footer{background:var(--deep);color:rgb(255 255 255/.8);padding-block:56px 112px}
+footer .wrap{display:grid;gap:24px}
+.social{display:flex;flex-wrap:wrap;gap:6px 22px}
+.social a{display:inline-block;padding-block:9px;color:#fff;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--accent)}
+@media(min-width:900px){footer{padding-block:64px}footer .wrap{grid-template-columns:1.2fr 1fr auto;align-items:start}}
+
+.fab{position:fixed;z-index:25;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.fab a{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;color:#fff;background:var(--primary);box-shadow:0 12px 28px -8px rgb(0 0 0/.55);transition:transform .2s var(--ease)}
+.fab a:last-child{background:var(--wa)}
+.fab a:active{transform:scale(.92)}
+.fab svg{width:27px;height:27px}
+.fab a:first-child{border:1px solid var(--accent)}
+
+@media(prefers-reduced-motion:no-preference){
+  .motion [data-r]{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
+  .motion [data-r].in{opacity:1;transform:none}
+  .hero .arch .ph{animation:rise 1.3s var(--ease) both}
+  .hero .arch::before{animation:rise 1.3s .25s var(--ease) both}
+  @keyframes rise{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home" data-t="name"></a>
+    <nav class="links" data-links aria-label="أقسام الصفحة"></nav>
+    <div class="acts">
+      <a class="btn gold" data-tel><svg aria-hidden="true"><use href="#i-tel"/></svg>اتصل بنا</a>
+      <button class="burger" type="button" popovertarget="menu" aria-label="القائمة"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<nav id="menu" popover data-links aria-label="قائمة الجوال"></nav>
+
+<main>
+  <section class="hero" id="home">
+    <div class="wrap">
+      <div>
+        <h1 data-t="hero.title"></h1>
+        <p class="lead" data-t="hero.text"></p>
+        <div class="cta">
+          <a class="btn gold" data-wa><svg aria-hidden="true"><use href="#i-wa"/></svg>راسلنا على واتساب</a>
+          <a class="btn line" href="#services">تصفّح الأسعار</a>
+        </div>
+      </div>
+      <div class="visual">
+        <div class="arch"><div class="ph" data-img="hero"></div></div>
+        <p class="now" data-status><span class="dot"></span><span></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" data-nav="about">
+    <div class="wrap about">
+      <div class="arch" data-r><div class="ph" data-img="about"></div></div>
+      <div data-r>
+        <h2 data-t="about.title"></h2>
+        <p class="text" data-t="about.text"></p>
+        <ul class="points" data-list="about.points"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="services" id="services" data-nav="servicesIntro">
+    <div class="wrap">
+      <div class="head" data-r><h2 data-t="servicesIntro.title"></h2><p data-t="servicesIntro.text"></p></div>
+      <div class="cards" data-list="services"></div>
+    </div>
+  </section>
+
+  <section id="gallery" data-nav="galleryIntro">
+    <div class="wrap">
+      <div class="head" data-r><h2 data-t="galleryIntro.title"></h2><p data-t="galleryIntro.text"></p></div>
+      <div class="gal" data-list="gallery"></div>
+    </div>
+  </section>
+
+  <section class="reviews" id="reviews" data-nav="reviewsIntro">
+    <div class="wrap">
+      <div class="head" data-r><h2 data-t="reviewsIntro.title"></h2></div>
+      <div class="quotes" data-list="reviews"></div>
+    </div>
+  </section>
+
+  <section id="visit" data-nav="visit">
+    <div class="wrap visit">
+      <div data-r>
+        <h2 data-t="visit.title"></h2>
+        <p class="status" data-status><span class="dot"></span><span></span></p>
+        <ul class="hours" data-list="hours"></ul>
+        <p class="addr"><span data-t="address"></span><br><a data-dir target="_blank" rel="noopener">افتح الاتجاهات في الخرائط</a></p>
+      </div>
+      <div class="map" data-r><iframe data-map title="موقعنا على الخريطة" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-nav="contact">
+    <div class="wrap">
+      <div class="panel" data-r>
+        <div>
+          <h2 data-t="contact.title"></h2>
+          <p class="sub" data-t="contact.text"></p>
+          <a class="big-tel" data-tel><bdi dir="ltr" data-t="phoneDisplay"></bdi></a>
+        </div>
+        <form id="form">
+          <label>الاسم<input name="name" autocomplete="name" required pattern=".*\S.*"></label>
+          <label>الخدمة المطلوبة<select name="topic"></select></label>
+          <label>تفاصيل الطلب<textarea name="message" required></textarea></label>
+          <button class="btn gold"><svg aria-hidden="true"><use href="#i-wa"/></svg>افتح الرسالة في واتساب</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><p class="logo" data-t="name"></p><p data-t="tagline"></p></div>
+    <div><p data-t="address"></p><a data-tel><bdi dir="ltr" data-t="phoneDisplay"></bdi></a></div>
+    <ul class="social" data-list="social"></ul>
+    <small>جميع الحقوق محفوظة <span id="year"></span></small>
+  </div>
+</footer>
+
+<div class="fab">
+  <a data-tel aria-label="اتصال هاتفي"><svg aria-hidden="true"><use href="#i-tel"/></svg></a>
+  <a data-wa aria-label="محادثة واتساب"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>
+</div>
+<dialog id="box" aria-label="صورة مكبرة"><img alt=""><button type="button">إغلاق</button></dialog>
+
+<script>
+const C = CONFIG;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const at = path => path.split(".").reduce((o, k) => o?.[k], C);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const wa = msg => `https://wa.me/${C.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
+const hello = `السلام عليكم، تواصلت معكم من موقع ${C.name}.`;
+
+/* الصور: روابط Unsplash تُطلب بالمقاس المناسب، وأي رابط آخر يُستخدم كما هو */
+const sized = (src, w) => /^https:\/\/images\.unsplash\.com\/[^?]+$/.test(src) ? `${src}?auto=format&fit=crop&w=${w}&q=75` : src;
+const img = (src, alt, w = 1000, extra = 'loading="lazy"') => {
+  const set = sized(src, w) === src ? "" : `srcset="${esc(sized(src, w / 2))} ${w / 2}w, ${esc(sized(src, w))} ${w}w" sizes="(max-width:900px) 92vw, 50vw"`;
+  return `<img src="${esc(sized(src, w))}" ${set} alt="${esc(alt)}" ${extra} decoding="async">`;
+};
+// الصورة المتعذرة تختفي ويبقى تدرّج ألوان الهوية مكانها
+document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.classList.add("off"); }, true);
+
+/* hours:start */
+const mins = t => { const [h, m] = t.split(":"); return +h * 60 + +m; };
+const span = h => { if (!h.from) return null; const a = mins(h.from), b = mins(h.to); return [a, b > a ? b : b + 1440]; };
+const isOpen = (hours, day, m) => {
+  const today = span(hours[day]), yesterday = span(hours[(day + 6) % 7]);
+  return !!(today && m >= today[0] && m < today[1]) || !!(yesterday && m + 1440 < yesterday[1]);
+};
+const clock = m => {
+  const h = Math.floor(m / 60) % 24, mm = m % 60;
+  return `${h % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""} ${h === 0 ? "منتصف الليل" : h < 12 ? "صباحاً" : h === 12 ? "ظهراً" : "مساءً"}`;
+};
+/* hours:end */
+const now = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: C.timezone, weekday: "short", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday), mins: +p.hour * 60 + +p.minute };
+};
+const today = now();
+const hoursText = h => { const s = span(h); return !s ? "مغلق" : s[1] - s[0] === 1440 ? "على مدار الساعة" : `${clock(s[0])} – ${clock(s[1])}`; };
+const priceText = p => typeof p === "number" ? `${p.toLocaleString("en-US")} ${C.currency}` : p;
+const starsHtml = n => `<p class="stars" role="img" aria-label="${n} من 5">${"★".repeat(n)}${"☆".repeat(5 - n)}</p>`;
+
+/* قوالب القوائم */
+const T = {
+  "about.points": p => `<li><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></li>`,
+  services: (s, i) => `<article class="card" data-r style="--i:${i % 3}">
+      <div class="ph">${img(s.image, s.name)}</div>
+      <div class="in-card"><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p>
+        <div class="foot"><p class="price">${typeof s.price === "number" ? `<small>${esc(C.servicesIntro.pricePrefix)}</small>` : ""}<b>${esc(priceText(s.price))}</b></p>
+        <a class="ask" href="#contact" data-topic="${esc(s.name)}" aria-label="اطلب ${esc(s.name)}">اطلب الخدمة</a></div>
+      </div></article>`,
+  gallery: (g, i) => `<button class="ph" type="button" data-r style="--i:${i % 3}" data-full="${esc(sized(g.src, 1600))}" aria-label="تكبير صورة: ${esc(g.alt)}">${img(g.src, g.alt)}</button>`,
+  reviews: (r, i) => `<figure data-r style="--i:${i}">${starsHtml(r.stars)}<blockquote>${esc(r.text)}</blockquote><figcaption>${esc(r.name)}</figcaption></figure>`,
+  hours: (h, i) => `<li${i === today.day ? ' class="today"' : ""}><span>${esc(h.day)}</span><span>${hoursText(h)}</span></li>`,
+  social: s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`
+};
+
+/* تعبئة الصفحة من الإعدادات */
+document.title = `${C.name} | ${C.tagline}`;
+$('meta[name="description"]').content = C.description;
+$$("[data-t]").forEach(el => el.textContent = at(el.dataset.t) ?? "");
+$$("[data-list]").forEach(el => {
+  const list = at(el.dataset.list) || [];
+  el.innerHTML = list.map(T[el.dataset.list]).join("");
+  if (!list.length) (el.closest("section[data-nav]:not(#about)") || el).hidden = true;
+});
+$$("[data-img]").forEach(el => {
+  const s = C[el.dataset.img];
+  el.innerHTML = img(s.image, s.imageAlt, 1200, el.dataset.img === "hero" ? 'fetchpriority="high"' : 'loading="lazy"');
+});
+$$("[data-tel]").forEach(a => a.href = "tel:" + C.phone.replace(/[^\d+]/g, ""));
+$$("[data-wa]").forEach(a => { a.href = wa(hello); a.target = "_blank"; a.rel = "noopener"; });
+$$("[data-links]").forEach(nav => nav.innerHTML = $$("section[data-nav]").filter(s => !s.hidden).map(s => `<a href="#${s.id}">${esc(C[s.dataset.nav].nav)}</a>`).join(""));
+$$("[data-status]").forEach(el => {
+  const open = isOpen(C.hours, today.day, today.mins);
+  el.classList.toggle("is-open", open);
+  el.lastElementChild.textContent = open ? "مفتوح الآن" : "مغلق الآن";
+});
+const q = encodeURIComponent(C.mapQuery);
+$("[data-map]").src = `https://maps.google.com/maps?q=${q}&hl=ar&z=15&output=embed`;
+$("[data-dir]").href = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+$("#year").textContent = new Date().getFullYear();
+
+const ld = document.createElement("script");
+ld.type = "application/ld+json";
+ld.textContent = JSON.stringify({
+  "@context": "https://schema.org", "@type": C.schemaType, name: C.name, description: C.description, telephone: C.phone,
+  address: C.address, image: sized(C.hero.image, 1200), sameAs: C.social.map(s => s.url),
+  openingHoursSpecification: C.hours.flatMap((h, i) => h.from ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][i], opens: h.from, closes: h.to }] : [])
+});
+document.head.append(ld);
+
+/* التفاعل */
+$("#menu").addEventListener("click", e => { if (e.target.closest("a")) $("#menu").hidePopover(); });
+const bar = () => $(".top").classList.toggle("solid", scrollY > 40);
+addEventListener("scroll", bar, { passive: true });
+bar();
+
+const box = $("#box");
+$(".gal").addEventListener("click", e => {
+  const b = e.target.closest("[data-full]");
+  if (!b || $("img", b).classList.contains("off")) return;
+  $("img", box).src = b.dataset.full;
+  $("img", box).alt = $("img", b).alt;
+  $("img", box).classList.remove("off");
+  box.showModal();
+});
+box.addEventListener("click", () => box.close());
+
+const form = $("#form");
+form.topic.innerHTML = [...C.services.map(s => s.name), "استفسار آخر"].map(n => `<option>${esc(n)}</option>`).join("");
+form.message.placeholder = C.contact.placeholder;
+document.addEventListener("click", e => { const a = e.target.closest("[data-topic]"); if (a) form.topic.value = a.dataset.topic; });
+form.addEventListener("invalid", e => e.target.setCustomValidity("يرجى تعبئة هذا الحقل"), true);
+form.addEventListener("input", () => [...form.elements].forEach(x => x.setCustomValidity("")));
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const d = new FormData(form);
+  open(wa(`${hello}\n\nالاسم: ${d.get("name").trim()}\nالخدمة: ${d.get("topic")}\nالتفاصيل: ${d.get("message").trim()}`), "_blank", "noopener");
+});
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+document.documentElement.classList.add("motion");
+$$("[data-r]").forEach(el => io.observe(el));
+</script>
+</body>
+</html>

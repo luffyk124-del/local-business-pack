@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* ═══════════════ إعدادات العميل: عدّل هذا الكائن فقط ═══════════════ */
+const CONFIG = {
+  name: "أثير",
+  tagline: "صالون تجميل وحلاقة",
+  description: "صالون أثير في جدة: قسم للسيدات وقسم للرجال بمدخلين منفصلين. شعر، بشرة، أظافر وحلاقة مع حجز عبر واتساب.",
+  schemaType: "HairSalon", // أو BeautySalon
+
+  colors: {
+    primary: "#100c0d",   // الأسود: خلفية الصفحة
+    accent: "#dda694",    // الوردي الذهبي: الأزرار والإطارات
+    shine: "#f8ddd2",     // لمعة المعدن
+    onAccent: "#1c1012",  // لون النص فوق الوردي الذهبي
+    surface: "#1d1618",   // خلفية البطاقات
+    blush: "#f5e7e2",     // خلفية القسم الفاتح
+    text: "#f6ecea"       // لون النصوص
+  },
+
+  phone: "+966500000000",
+  phoneDisplay: "050 000 0000",
+  whatsapp: "966500000000", // بالصيغة الدولية بلا أصفار بادئة
+  address: "شارع التحلية، حي الأندلس، جدة",
+  mapQuery: "شارع التحلية، جدة", // اسم المكان أو الإحداثيات مثل 21.54,39.15
+  timezone: "Asia/Riyadh",
+
+  // سبعة أيام تبدأ بالأحد. اترك from فارغاً ليوم الإغلاق. مواعيد الحجز تُحسب من هنا.
+  hours: [
+    { day: "الأحد",    from: "12:00", to: "22:00" },
+    { day: "الاثنين",  from: "12:00", to: "22:00" },
+    { day: "الثلاثاء", from: "12:00", to: "22:00" },
+    { day: "الأربعاء", from: "12:00", to: "22:00" },
+    { day: "الخميس",   from: "12:00", to: "00:00" },
+    { day: "الجمعة",   from: "16:00", to: "00:00" },
+    { day: "السبت",    from: "",      to: "" }
+  ],
+
+  currency: "ر.س",
+
+  hero: {
+    title: "موعدك مع نفسك",
+    text: "كرسي محجوز باسمك، ومختص يسمعك قبل أن يبدأ. اختر الخدمة والوقت، ونؤكد لك عبر واتساب.",
+    image: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e",
+    imageAlt: "تصفيف الشعر في الصالون"
+  },
+
+  about: {
+    nav: "الصالون",
+    title: "قسمان بمدخلين، وعناية واحدة",
+    text: "لكل قسم فريقه وأدواته ومدخله الخاص. نعقّم الأدوات بين كل زبون وآخر، ونبدأ كل موعد بحديث قصير عن شعرك وبشرتك وما تتوقعه من الجلسة.",
+    image: "https://images.unsplash.com/photo-1560066984-138dadb4c035",
+    imageAlt: "كراسي ومرايا الصالون"
+  },
+
+  // لصالون بقسم واحد احذف المجموعة الأخرى. duration بالدقائق، والسعر رقم أو نص.
+  servicesIntro: { nav: "الخدمات", title: "الخدمات والأسعار", text: "اختر الخدمة لتنتقل إلى المواعيد مباشرة." },
+  services: [
+    { group: "قسم السيدات", image: "https://images.unsplash.com/photo-1562322140-8baeececf3df", items: [
+      { name: "قص وتصفيف", text: "استشارة وغسيل وقص وتجفيف.", price: 180, duration: 60 },
+      { name: "صبغة كاملة", text: "لون بلا أمونيا مع ترطيب بعد الصبغ.", price: 420, duration: 150 },
+      { name: "تنظيف بشرة عميق", text: "بخار وتقشير لطيف وقناع مهدئ.", price: 260, duration: 75 },
+      { name: "عناية أظافر وطلاء", text: "تنسيق وترطيب وطلاء ثابت.", price: 140, duration: 60 },
+      { name: "مكياج مناسبات", text: "يشمل تجهيز البشرة وتركيب الرموش.", price: 450, duration: 90 }
+    ]},
+    { group: "قسم الرجال", image: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1", items: [
+      { name: "قص شعر", text: "قص بالمقص أو الماكينة وغسيل وتصفيف.", price: 70, duration: 45 },
+      { name: "تحديد لحية", text: "منشفة ساخنة وموس جديد لكل زبون.", price: 45, duration: 30 },
+      { name: "قص ولحية", text: "الخدمتان معاً في جلسة واحدة.", price: 100, duration: 60 },
+      { name: "تنظيف بشرة للرجال", text: "تنظيف مسام وترطيب بعد الحلاقة.", price: 150, duration: 45 }
+    ]}
+  ],
+
+  booking: {
+    nav: "احجز موعداً",
+    title: "احجز موعدك",
+    text: "اختر الخدمة واليوم والوقت، ثم أرسل الطلب عبر واتساب. الموعد مؤكد بعد ردّنا.",
+    daysAhead: 14,    // عدد الأيام المتاحة للحجز
+    slotMinutes: 60   // الفاصل بين المواعيد
+  },
+
+  galleryIntro: { nav: "الصور", title: "من داخل أثير", text: "اضغط على أي صورة لتكبيرها." },
+  gallery: [
+    { src: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f", alt: "ركن تصفيف الشعر" },
+    { src: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70", alt: "قسم الحلاقة" },
+    { src: "https://images.unsplash.com/photo-1604654894610-df63bc536371", alt: "عناية بالأظافر" },
+    { src: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a", alt: "قص شعر رجالي" },
+    { src: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881", alt: "جلسة عناية بالبشرة" },
+    { src: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c", alt: "حلاقة وتصفيف" }
+  ],
+
+  // نماذج للعرض: استبدلها بتقييمات حقيقية قبل النشر
+  reviewsIntro: { nav: "التقييمات", title: "بعد الموعد" },
+  reviews: [
+    { name: "سارة الحربي", stars: 5, text: "أول مرة أخرج بلون يشبه الصورة التي أحضرتها. سألوني كثيراً قبل أن يبدؤوا." },
+    { name: "عبدالله باوزير", stars: 5, text: "أحجز في استراحة الغداء، أجلس في وقتي بالضبط وأخرج خلال ساعة." },
+    { name: "لينا الغامدي", stars: 4, text: "المواقف مزدحمة مساء الخميس، لكن الخدمة هادئة ومريحة كالعادة." }
+  ],
+
+  visit: { nav: "الموقع", title: "أين تجدنا" },
+
+  contact: {
+    nav: "تواصل معنا",
+    title: "سؤال قبل الحجز؟",
+    text: "اكتب سؤالك وسيفتح واتساب برسالة جاهزة. راجعها ثم أرسلها.",
+    placeholder: "مثال: هل تناسب الصبغة الشعر المعالج؟"
+  },
+
+  // احذف أي سطر لا يحتاجه العميل
+  social: [
+    { name: "إنستغرام", url: "https://www.instagram.com/" },
+    { name: "سناب شات", url: "https://www.snapchat.com/" },
+    { name: "تيك توك", url: "https://www.tiktok.com/" }
+  ]
+};
+/* ═══════════════ نهاية الإعدادات ═══════════════ */
+for (const [k, v] of Object.entries(CONFIG.colors)) document.documentElement.style.setProperty("--" + k, v);
+</script>
+<title>أثير | صالون تجميل وحلاقة</title>
+<meta name="description" content="صالون أثير في جدة: قسم للسيدات وقسم للرجال بمدخلين منفصلين. شعر، بشرة، أظافر وحلاقة مع حجز عبر واتساب.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300..700&display=swap">
+<style>
+:root{
+  --display:"Aref Ruqaa","Readex Pro",Tahoma,serif;
+  --body:"Readex Pro",Tahoma,sans-serif;
+  --muted:color-mix(in srgb,var(--text) 74%,var(--primary));
+  --line:color-mix(in srgb,var(--accent) 28%,transparent);
+  --deepRose:color-mix(in srgb,var(--accent) 48%,var(--onAccent));
+  --metal:linear-gradient(135deg,var(--accent),var(--shine) 32%,color-mix(in srgb,var(--accent) 72%,black) 55%,var(--shine) 78%,var(--accent));
+  --wa:#0f7a45;
+  --gap:clamp(76px,11vw,140px);
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:300 1.03rem/1.95 var(--body);color:var(--text);background:var(--primary);-webkit-tap-highlight-color:transparent}
+img,svg,iframe{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+ul{list-style:none;padding:0}
+fieldset{min-width:0;padding:0;border:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--shine);outline-offset:4px}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.55;text-wrap:balance;overflow-wrap:break-word}
+h2{font-size:clamp(2.2rem,5.4vw,3.7rem)}
+.wrap{width:min(1140px,100% - 40px);margin-inline:auto}
+section{padding-block:var(--gap);scroll-margin-top:30px}
+.head{max-width:600px;margin:0 auto clamp(32px,5vw,60px);text-align:center}
+.head p{color:var(--muted)}
+.ph{position:relative;overflow:hidden;background:linear-gradient(160deg,var(--accent),color-mix(in srgb,var(--accent) 40%,var(--primary)) 45%,var(--surface))}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph img.off{visibility:hidden}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:10px 30px;border:1px solid transparent;border-radius:999px;font-weight:600;line-height:1.5;transition:transform .25s var(--ease),background-color .25s,background-position .6s var(--ease)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:active{transform:scale(.97)}
+.rose{background:linear-gradient(110deg,var(--accent) 20%,var(--shine) 50%,var(--accent) 80%) 100% 0/220% 100%;color:var(--onAccent);box-shadow:0 18px 40px -20px var(--accent)}
+.thin{border-color:var(--accent);color:var(--shine)}
+@media(hover:hover){.rose:hover{background-position:0 0}.thin:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}}
+
+/* الترويسة */
+.top{position:fixed;inset:0 0 auto;z-index:30;transition:background-color .3s,box-shadow .3s}
+.top.solid{background:color-mix(in srgb,var(--primary) 94%,transparent);box-shadow:0 1px 0 var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:76px}
+.logo{font:700 2rem/1.5 var(--display);color:var(--accent)}
+.links{display:none;gap:2px}
+.links a{padding:10px 13px;font-weight:400;white-space:nowrap}
+.links a:hover{color:var(--accent)}
+.acts{display:flex;gap:8px}
+.acts .btn{min-height:46px;padding:7px 18px}
+.burger{width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:none}
+.burger svg{width:21px;height:21px}
+#menu{position:fixed;inset:82px 20px auto;width:auto;max-width:none;padding:16px;border:1px solid var(--line);border-radius:28px;background:var(--surface);color:var(--text);text-align:center;box-shadow:0 30px 80px #000}
+#menu::backdrop{background:rgb(0 0 0/.65)}
+#menu a{display:block;padding:9px 16px;font:400 1.4rem/1.8 var(--display)}
+#menu a:active{color:var(--accent)}
+@media(min-width:1100px){.links{display:flex}.burger{display:none}}
+
+/* البطل: المرآة */
+.hero{position:relative;overflow:hidden;padding-block:104px 72px;background:radial-gradient(70% 55% at 50% 34%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 75%)}
+.hero .wrap{display:grid;gap:34px;justify-items:center;text-align:center}
+.hero .wrap>*{min-width:0}
+.mirror{position:relative;width:min(66vw,290px);aspect-ratio:3/4;border-radius:50%;background:var(--metal);box-shadow:0 50px 90px -40px var(--accent),0 0 0 1px color-mix(in srgb,var(--shine) 30%,transparent)}
+.mirror .ph{position:absolute;inset:9px;border-radius:50%;box-shadow:inset 0 0 0 5px var(--primary)}
+.mirror .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,rgb(255 255 255/.34) 48%,transparent 58%);transform:translateX(-130%)}
+.hero h1{font-size:clamp(3rem,11vw,6.6rem);line-height:1.45;color:var(--shine)}
+.hero .lead{max-width:32em;margin-inline:auto;color:var(--muted);font-size:1.1rem}
+.cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.status{display:flex;align-items:center;gap:10px;font-weight:500}
+.hero .status{justify-content:center;margin-top:22px}
+.dot{width:9px;height:9px;border-radius:50%;background:#8e8081;flex:none}
+.is-open .dot{background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 25%,transparent)}
+@media(min-width:900px){
+  .hero{min-height:min(100vh,900px);display:grid;align-items:center;padding-block:110px 60px;background:radial-gradient(45% 70% at 26% 50%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 75%)}
+  .hero .wrap{grid-template-columns:1.15fr .85fr;align-items:center;justify-items:start;gap:60px;text-align:start}
+  .hero .mirror{order:2;justify-self:center;width:min(100%,410px)}
+  .cta,.hero .status{justify-content:flex-start}.hero .lead{margin-inline:0}
+}
+
+/* نبذة على خلفية فاتحة */
+.light{background:var(--blush);color:var(--onAccent)}
+.about{display:grid;gap:40px;justify-items:center;text-align:center}
+.about>*{min-width:0}
+.about .mirror{width:min(100%,520px);aspect-ratio:4/3}
+.about .mirror .ph{box-shadow:none}
+.about p{margin-top:14px;font-size:1.1rem;color:color-mix(in srgb,var(--onAccent) 82%,var(--blush))}
+@media(min-width:900px){.about{grid-template-columns:1fr 1fr;gap:80px;align-items:center;text-align:start}}
+
+/* الخدمات */
+.groups{display:grid;gap:28px;align-items:start}
+.group{min-width:0;border-radius:32px;background:var(--surface);overflow:hidden;box-shadow:0 40px 70px -50px #000,inset 0 0 0 1px var(--line)}
+.group .ph{height:250px}
+.group .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--surface),transparent 70%)}
+.group h3{position:relative;margin-top:-62px;padding-inline:24px;font-size:2.1rem;color:var(--shine)}
+.group ul{padding:8px 24px 20px}
+.svc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding-block:18px;border-top:1px solid var(--line)}
+.svc:first-child{border-top:0}
+.svc h4{font-size:1.12rem;font-weight:600;line-height:1.6}
+.svc p{color:var(--muted);font-size:.98rem;line-height:1.75}
+.svc .meta{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px;align-items:baseline}
+.svc .meta b{color:var(--accent);font-weight:600;font-size:1.15rem}
+.svc .meta span{color:var(--muted);font-size:.95rem}
+.pick{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:6px 22px;border:1px solid var(--accent);border-radius:999px;color:var(--shine);font-weight:500;transition:background-color .25s,color .25s,transform .2s var(--ease)}
+.pick:active{transform:scale(.95);background:var(--accent);color:var(--onAccent)}
+@media(hover:hover){.pick:hover{background:var(--accent);color:var(--onAccent)}}
+@media(min-width:900px){.groups{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}.group ul{padding-inline:34px}.group h3{padding-inline:34px}}
+
+/* الحجز */
+.booking{background:linear-gradient(180deg,var(--primary),color-mix(in srgb,var(--accent) 16%,var(--primary)) 50%,var(--primary))}
+.panel{max-width:860px;margin-inline:auto;padding:clamp(22px,5vw,52px);border-radius:36px;background:var(--surface);box-shadow:0 60px 100px -60px var(--accent),inset 0 0 0 1px var(--line)}
+form{display:grid;gap:24px}
+label.f{display:grid;gap:7px;font-weight:500;min-width:0}
+legend{padding:0;margin-bottom:10px;font-weight:500}
+input,select,textarea{width:100%;min-width:0;min-height:54px;padding:11px 18px;border:1px solid color-mix(in srgb,var(--accent) 62%,transparent);border-radius:16px;background:var(--primary);font-size:1rem;color-scheme:dark}
+textarea{min-height:120px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+.days{display:flex;gap:9px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:9px}
+.chip{position:relative;flex:none;cursor:pointer}
+.chip input{position:absolute;inset:0;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}
+.chip span{display:grid;place-items:center;min-height:50px;padding:7px 10px;border:1px solid var(--line);border-radius:16px;line-height:1.5;text-align:center;transition:background-color .2s,color .2s,transform .2s var(--ease)}
+.days .chip span{min-width:92px;padding-block:10px}
+.chip small{font-size:.88rem}
+.chip:active span{transform:scale(.95)}
+.chip input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--onAccent);font-weight:600}
+.chip input:focus-visible+span{outline:2px solid var(--shine);outline-offset:2px}
+.chip input:disabled+span{opacity:.5;cursor:not-allowed}
+.two{display:grid;gap:18px}
+.sum{padding:14px 20px;border-radius:16px;background:color-mix(in srgb,var(--accent) 15%,transparent);font-weight:500}
+@media(min-width:620px){.two{grid-template-columns:1fr 1fr}}
+
+/* المعرض: مرايا طويلة */
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gal button{display:block;width:100%;height:250px;padding:0;border:0;border-radius:999px}
+.gal button:nth-child(4n+2),.gal button:nth-child(4n+3){border-radius:28px}
+.gal img{transition:transform .9s var(--ease)}
+@media(hover:hover){.gal button:hover img{transform:scale(1.05)}}
+@media(min-width:900px){.gal{grid-template-columns:repeat(6,1fr);gap:18px}.gal button{height:430px}.gal button:nth-child(n){border-radius:999px}.gal button:nth-child(even){margin-top:56px}}
+#box{margin:auto;padding:0;border:0;background:none;max-width:min(1100px,94vw);max-height:92vh}
+#box::backdrop{background:rgb(8 4 5/.93)}
+#box img{max-height:80vh;border-radius:28px;margin-inline:auto}
+#box button{display:block;min-height:48px;margin:12px auto 0;padding:8px 30px;border:0;border-radius:999px;background:var(--accent);color:var(--onAccent);font-weight:600}
+
+/* التقييمات */
+.quotes{display:grid;gap:44px;text-align:center}
+.quotes figure{min-width:0}
+.stars{color:var(--deepRose);font-size:1.25rem;line-height:1.4}
+.quotes blockquote{margin:10px 0 12px;font:400 1.5rem/1.9 var(--display)}
+@media(min-width:900px){.quotes{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:52px}}
+
+/* الموقع والساعات */
+.visit{display:grid;gap:36px}
+.visit>*{min-width:0}
+.visit .status{margin-top:6px}
+.hours{margin-top:18px}
+.hours li{display:flex;justify-content:space-between;gap:14px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.hours .today{color:var(--accent);font-weight:600}
+.addr{margin-top:22px}
+.addr a,.social a{display:inline-block;padding-block:9px;text-decoration:underline;text-underline-offset:7px;text-decoration-color:var(--accent)}
+.addr a{color:var(--shine);font-weight:500}
+.map{min-height:400px;border-radius:32px;overflow:hidden;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.map iframe{width:100%;height:100%;min-height:400px;border:0;filter:grayscale(.55)}
+@media(min-width:900px){.visit{grid-template-columns:1fr 1fr;gap:72px}}
+
+/* التواصل */
+.contact{padding-top:0}
+.contact .row{display:grid;gap:30px;padding-top:var(--gap);border-top:1px solid var(--line)}
+.contact .row>*{min-width:0}
+.contact .sub{color:var(--muted)}
+.big-tel{display:inline-block;margin-top:12px;padding-block:6px;font-weight:500;font-size:1.6rem;color:var(--accent)}
+@media(min-width:900px){.contact .row{grid-template-columns:.85fr 1.15fr;gap:72px}}
+
+footer{border-top:1px solid var(--line);padding-block:48px 112px;color:var(--muted)}
+footer .wrap{display:grid;gap:22px}
+.social{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--text)}
+@media(min-width:900px){footer{padding-block:56px}footer .wrap{grid-template-columns:1.2fr 1fr auto;align-items:start}}
+
+.fab{position:fixed;z-index:25;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.fab a{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--onAccent);box-shadow:0 12px 28px -6px #000;transition:transform .2s var(--ease)}
+.fab a:last-child{background:var(--wa);color:#fff}
+.fab a:active{transform:scale(.92)}
+.fab svg{width:27px;height:27px}
+
+@media(prefers-reduced-motion:no-preference){
+  .motion [data-r]{opacity:0;transform:translateY(18px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease);transition-delay:calc(var(--i,0)*110ms)}
+  .motion [data-r].in{opacity:1;transform:none}
+  .hero .mirror .ph::after{animation:sweep 2.2s .7s var(--ease) both}
+  @keyframes sweep{to{transform:translateX(130%)}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#home" data-t="name"></a>
+    <nav class="links" data-links aria-label="أقسام الصفحة"></nav>
+    <div class="acts">
+      <a class="btn thin" data-tel><svg aria-hidden="true"><use href="#i-tel"/></svg>اتصل بنا</a>
+      <button class="burger" type="button" popovertarget="menu" aria-label="القائمة"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<nav id="menu" popover data-links aria-label="قائمة الجوال"></nav>
+
+<main>
+  <section class="hero" id="home">
+    <div class="wrap">
+      <div class="mirror"><div class="ph" data-img="hero"></div></div>
+      <div>
+        <h1 data-t="hero.title"></h1>
+        <p class="lead" data-t="hero.text"></p>
+        <div class="cta">
+          <a class="btn rose" href="#booking">احجز موعداً</a>
+          <a class="btn thin" href="#services">الخدمات والأسعار</a>
+        </div>
+        <p class="status" data-status><span class="dot"></span><span></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="light" id="about" data-nav="about">
+    <div class="wrap about">
+      <div class="mirror" data-r><div class="ph" data-img="about"></div></div>
+      <div data-r><h2 data-t="about.title"></h2><p data-t="about.text"></p></div>
+    </div>
+  </section>
+
+  <section id="services" data-nav="servicesIntro">
+    <div class="wrap">
+      <div class="head" data-r><h2 data-t="servicesIntro.title"></h2><p data-t="servicesIntro.text"></p></div>
+      <div class="groups" data-list="services"></div>
+    </div>
+  </section>
+
+  <section class="booking" id="booking" data-nav="booking">
+    <div class="wrap">
+      <div class="head" data-r><h2 data-t="booking.title"></h2><p data-t="booking.text"></p></div>
+      <form class="panel" id="book">
+        <label class="f">الخدمة<select name="service"></select></label>
+        <fieldset><legend>اليوم</legend><div class="days" id="days"></div></fieldset>
+        <fieldset><legend>الوقت</legend><div class="slots" id="slots"></div><p id="noslots" hidden>لا مواعيد متبقية في هذا اليوم لهذه الخدمة. اختر يوماً آخر.</p></fieldset>
+        <div class="two">
+          <label class="f">الاسم<input name="name" autocomplete="name" required pattern=".*\S.*"></label>
+          <label class="f">رقم الجوال<input name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" required pattern="[+0-9٠-٩ \(\)\-]{8,}"></label>
+        </div>
+        <p class="sum" id="sum" aria-live="polite"></p>
+        <button class="btn rose"><svg aria-hidden="true"><use href="#i-wa"/></svg>أرسل طلب الحجز عبر واتساب</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="gallery" data-nav="galleryIntro">
+    <div class="wrap">
+      <div class="head" data-r><h2 data-t="galleryIntro.title"></h2><p data-t="galleryIntro.text"></p></div>
+      <div class="gal" data-list="gallery"></div>
+    </div>
+  </section>
+
+  <section class="light" id="reviews" data-nav="reviewsIntro">
+    <div class="wrap">
+      <div class="head" data-r><h2 data-t="reviewsIntro.title"></h2></div>
+      <div class="quotes" data-list="reviews"></div>
+    </div>
+  </section>
+
+  <section id="visit" data-nav="visit">
+    <div class="wrap visit">
+      <div data-r>
+        <h2 data-t="visit.title"></h2>
+        <p class="status" data-status><span class="dot"></span><span></span></p>
+        <ul class="hours" data-list="hours"></ul>
+        <p class="addr"><span data-t="address"></span><br><a data-dir target="_blank" rel="noopener">افتح الاتجاهات في الخرائط</a></p>
+      </div>
+      <div class="map" data-r><iframe data-map title="موقعنا على الخريطة" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-nav="contact">
+    <div class="wrap row" data-r>
+      <div>
+        <h2 data-t="contact.title"></h2>
+        <p class="sub" data-t="contact.text"></p>
+        <a class="big-tel" data-tel><bdi dir="ltr" data-t="phoneDisplay"></bdi></a>
+      </div>
+      <form id="form">
+        <label class="f">الاسم<input name="name" autocomplete="name" required pattern=".*\S.*"></label>
+        <label class="f">سؤالك<textarea name="message" required></textarea></label>
+        <button class="btn thin"><svg aria-hidden="true"><use href="#i-wa"/></svg>افتح الرسالة في واتساب</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><p class="logo" data-t="name"></p><p data-t="tagline"></p></div>
+    <div><p data-t="address"></p><a data-tel><bdi dir="ltr" data-t="phoneDisplay"></bdi></a></div>
+    <ul class="social" data-list="social"></ul>
+    <small>جميع الحقوق محفوظة <span id="year"></span></small>
+  </div>
+</footer>
+
+<div class="fab">
+  <a data-tel aria-label="اتصال هاتفي"><svg aria-hidden="true"><use href="#i-tel"/></svg></a>
+  <a data-wa aria-label="محادثة واتساب"><svg aria-hidden="true"><use href="#i-wa"/></svg></a>
+</div>
+<dialog id="box" aria-label="صورة مكبرة"><img alt=""><button type="button">إغلاق</button></dialog>
+
+<script>
+const C = CONFIG;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const at = path => path.split(".").reduce((o, k) => o?.[k], C);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const wa = msg => `https://wa.me/${C.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
+const hello = `السلام عليكم، تواصلت معكم من موقع ${C.name}.`;
+
+/* الصور: روابط Unsplash تُطلب بالمقاس المناسب، وأي رابط آخر يُستخدم كما هو */
+const sized = (src, w) => /^https:\/\/images\.unsplash\.com\/[^?]+$/.test(src) ? `${src}?auto=format&fit=crop&w=${w}&q=75` : src;
+const img = (src, alt, w = 1000, extra = 'loading="lazy"') => {
+  const set = sized(src, w) === src ? "" : `srcset="${esc(sized(src, w / 2))} ${w / 2}w, ${esc(sized(src, w))} ${w}w" sizes="(max-width:900px) 92vw, 50vw"`;
+  return `<img src="${esc(sized(src, w))}" ${set} alt="${esc(alt)}" ${extra} decoding="async">`;
+};
+// الصورة المتعذرة تختفي ويبقى تدرّج ألوان الهوية مكانها
+document.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.classList.add("off"); }, true);
+
+/* hours:start */
+const mins = t => { const [h, m] = t.split(":"); return +h * 60 + +m; };
+const span = h => { if (!h.from) return null; const a = mins(h.from), b = mins(h.to); return [a, b > a ? b : b + 1440]; };
+const isOpen = (hours, day, m) => {
+  const today = span(hours[day]), yesterday = span(hours[(day + 6) % 7]);
+  return !!(today && m >= today[0] && m < today[1]) || !!(yesterday && m + 1440 < yesterday[1]);
+};
+const clock = m => {
+  const h = Math.floor(m / 60) % 24, mm = m % 60;
+  return `${h % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""} ${h === 0 ? "منتصف الليل" : h < 12 ? "صباحاً" : h === 12 ? "ظهراً" : "مساءً"}`;
+};
+/* hours:end */
+const now = () => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: C.timezone, weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  return { day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday), mins: +p.hour * 60 + +p.minute, utc: Date.UTC(p.year, p.month - 1, p.day) };
+};
+const today = now();
+const hoursText = h => { const s = span(h); return !s ? "مغلق" : s[1] - s[0] === 1440 ? "على مدار الساعة" : `${clock(s[0])} – ${clock(s[1])}`; };
+const priceText = p => typeof p === "number" ? `${p.toLocaleString("en-US")} ${C.currency}` : p;
+const durText = d => d % 60 ? (d < 60 ? `${d} دقيقة` : `${durText(d - d % 60)} و${d % 60} دقيقة`) : d === 60 ? "ساعة" : d === 120 ? "ساعتان" : `${d / 60} ساعات`;
+const starsHtml = n => `<p class="stars" role="img" aria-label="${n} من 5">${"★".repeat(n)}${"☆".repeat(5 - n)}</p>`;
+
+/* كل الخدمات في قائمة واحدة: رقم الخدمة هو قيمتها في نموذج الحجز */
+const all = C.services.flatMap(g => g.items.map(s => ({ ...s, group: g.group })));
+let n = 0;
+const T = {
+  services: (g, i) => `<article class="group" data-r style="--i:${i}"><div class="ph">${img(g.image, g.group)}</div><h3>${esc(g.group)}</h3><ul>${g.items.map(s => `<li class="svc">
+      <div><h4>${esc(s.name)}</h4><p>${esc(s.text)}</p><div class="meta"><b>${esc(priceText(s.price))}</b><span>${durText(s.duration)}</span></div></div>
+      <a class="pick" href="#booking" data-service="${n++}" aria-label="احجز ${esc(s.name)}">احجز</a></li>`).join("")}</ul></article>`,
+  gallery: g => `<button class="ph" type="button" data-full="${esc(sized(g.src, 1600))}" aria-label="تكبير صورة: ${esc(g.alt)}">${img(g.src, g.alt)}</button>`,
+  reviews: (r, i) => `<figure data-r style="--i:${i}">${starsHtml(r.stars)}<blockquote>${esc(r.text)}</blockquote><figcaption>${esc(r.name)}</figcaption></figure>`,
+  hours: (h, i) => `<li${i === today.day ? ' class="today"' : ""}><span>${esc(h.day)}</span><span>${hoursText(h)}</span></li>`,
+  social: s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>`
+};
+
+/* تعبئة الصفحة من الإعدادات */
+document.title = `${C.name} | ${C.tagline}`;
+$('meta[name="description"]').content = C.description;
+$$("[data-t]").forEach(el => el.textContent = at(el.dataset.t) ?? "");
+$$("[data-list]").forEach(el => {
+  const list = at(el.dataset.list) || [];
+  el.innerHTML = list.map(T[el.dataset.list]).join("");
+  if (!list.length) (el.closest("section[data-nav]") || el).hidden = true;
+});
+$$("[data-img]").forEach(el => {
+  const s = C[el.dataset.img];
+  el.innerHTML = img(s.image, s.imageAlt, 1200, el.dataset.img === "hero" ? 'fetchpriority="high"' : 'loading="lazy"');
+});
+$$("[data-tel]").forEach(a => a.href = "tel:" + C.phone.replace(/[^\d+]/g, ""));
+$$("[data-wa]").forEach(a => { a.href = wa(hello); a.target = "_blank"; a.rel = "noopener"; });
+$$("[data-links]").forEach(nav => nav.innerHTML = $$("section[data-nav]").filter(s => !s.hidden).map(s => `<a href="#${s.id}">${esc(C[s.dataset.nav].nav)}</a>`).join(""));
+$$("[data-status]").forEach(el => {
+  const open = isOpen(C.hours, today.day, today.mins);
+  el.classList.toggle("is-open", open);
+  el.lastElementChild.textContent = open ? "مفتوح الآن" : "مغلق الآن";
+});
+const q = encodeURIComponent(C.mapQuery);
+$("[data-map]").src = `https://maps.google.com/maps?q=${q}&hl=ar&z=15&output=embed`;
+$("[data-dir]").href = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+$("#year").textContent = new Date().getFullYear();
+
+const ld = document.createElement("script");
+ld.type = "application/ld+json";
+ld.textContent = JSON.stringify({
+  "@context": "https://schema.org", "@type": C.schemaType, name: C.name, description: C.description, telephone: C.phone,
+  address: C.address, image: sized(C.hero.image, 1200), sameAs: C.social.map(s => s.url),
+  openingHoursSpecification: C.hours.flatMap((h, i) => h.from ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][i], opens: h.from, closes: h.to }] : [])
+});
+document.head.append(ld);
+
+/* التفاعل */
+$("#menu").addEventListener("click", e => { if (e.target.closest("a")) $("#menu").hidePopover(); });
+const bar = () => $(".top").classList.toggle("solid", scrollY > 40);
+addEventListener("scroll", bar, { passive: true });
+bar();
+
+const box = $("#box");
+$(".gal").addEventListener("click", e => {
+  const b = e.target.closest("[data-full]");
+  if (!b || $("img", b).classList.contains("off")) return;
+  $("img", box).src = b.dataset.full;
+  $("img", box).alt = $("img", b).alt;
+  $("img", box).classList.remove("off");
+  box.showModal();
+});
+box.addEventListener("click", () => box.close());
+
+/* الحجز: الأيام والأوقات تُحسب من ساعات العمل ومدة الخدمة */
+const book = $("#book");
+const dayAt = i => new Date(today.utc + i * 864e5); // منتصف ليل اليوم بتوقيت غرينتش، فلا يتأثر بتوقيت جهاز الزائر
+const dateText = i => new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", timeZone: "UTC" }).format(dayAt(i));
+const hoursAt = i => C.hours[dayAt(i).getUTCDay()];
+const slotsFor = (i, duration) => {
+  const s = span(hoursAt(i)), out = [];
+  if (s) for (let m = s[0]; m + duration <= s[1]; m += C.booking.slotMinutes) if (i > 0 || m > now().mins) out.push(m);
+  return out;
+};
+const val = k => new FormData(book).get(k);
+
+const drawSlots = () => {
+  const keep = val("time"), slots = slotsFor(+val("day"), all[val("service")].duration);
+  $("#slots").innerHTML = slots.map(m => `<label class="chip"><input type="radio" name="time" value="${m}" required${String(m) === keep ? " checked" : ""}><span>${clock(m)}</span></label>`).join("");
+  $("#noslots").hidden = slots.length > 0;
+};
+const summary = () => {
+  const s = all[val("service")], t = val("time");
+  $("#sum").textContent = `${s.name}، ${hoursAt(+val("day")).day} ${dateText(+val("day"))}${t ? `، ${clock(+t)}` : ""}. السعر: ${priceText(s.price)}`;
+};
+
+book.service.innerHTML = C.services.map(g => `<optgroup label="${esc(g.group)}">${all.map((s, i) => s.group === g.group ? `<option value="${i}">${esc(s.name)} (${esc(priceText(s.price))})</option>` : "").join("")}</optgroup>`).join("");
+const days = Array.from({ length: C.booking.daysAhead }, (_, i) => i);
+const first = Math.max(0, days.findIndex(i => slotsFor(i, all[0].duration).length));
+$("#days").innerHTML = days.map(i => `<label class="chip"><input type="radio" name="day" value="${i}"${hoursAt(i).from ? "" : " disabled"}${i === first ? " checked" : ""}><span>${esc(i ? hoursAt(i).day : "اليوم")}<small>${hoursAt(i).from ? dateText(i) : "مغلق"}</small></span></label>`).join("");
+drawSlots();
+summary();
+
+document.addEventListener("click", e => {
+  const a = e.target.closest("[data-service]");
+  if (a) { book.service.value = a.dataset.service; drawSlots(); summary(); }
+});
+book.addEventListener("input", e => {
+  if (e.target.name === "day" || e.target.name === "service") drawSlots();
+  summary();
+});
+book.addEventListener("submit", e => {
+  e.preventDefault();
+  if (!val("time")) return $("#days").scrollIntoView({ block: "center" }); // يوم بلا مواعيد: الرسالة ظاهرة مكان الأوقات
+  const s = all[val("service")], i = +val("day");
+  open(wa(`${hello}\n\nطلب حجز موعد\nالخدمة: ${s.name} (${s.group})\nاليوم: ${hoursAt(i).day} ${dateText(i)}\nالوقت: ${clock(+val("time"))}\nالمدة: ${durText(s.duration)}\nالسعر: ${priceText(s.price)}\nالاسم: ${val("name").trim()}\nالجوال: ${val("phone").trim()}`), "_blank", "noopener");
+});
+
+const form = $("#form");
+form.message.placeholder = C.contact.placeholder;
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const d = new FormData(form);
+  open(wa(`${hello}\n\nالاسم: ${d.get("name").trim()}\nالسؤال: ${d.get("message").trim()}`), "_blank", "noopener");
+});
+
+for (const f of [book, form]) {
+  f.addEventListener("invalid", e => e.target.setCustomValidity(e.target.name === "time" ? "اختر وقت الموعد" : e.target.name === "phone" ? "اكتب رقم جوال صحيحاً" : "يرجى تعبئة هذا الحقل"), true);
+  f.addEventListener("input", () => [...f.elements].forEach(x => x.setCustomValidity("")));
+}
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+document.documentElement.classList.add("motion");
+$$("[data-r]").forEach(el => io.observe(el));
+</script>
+</body>
+</html>
